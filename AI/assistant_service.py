@@ -9,12 +9,10 @@ from Backend.ai_context import (
 
 class AssistantService:
 
-    def __init__(self, current_user=None):
+    def __init__(self, authenticated_user_id=None):
 
         self.gemini = GeminiClient()
-        self.current_user = current_user or {
-            "role": "employee"
-        }
+        self.authenticated_user_id = authenticated_user_id
 
         self.history = []
 
@@ -27,7 +25,7 @@ class AssistantService:
 
         # Retrieve a fresh, read-only database snapshot.
         database_context = get_ai_database_context(
-            self.current_user
+            self.authenticated_user_id
         )
 
         formatted_context = format_ai_database_context(

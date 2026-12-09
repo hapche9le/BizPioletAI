@@ -1,5 +1,6 @@
 
 from database.connection import get_connection
+from Backend.auth import require_role
 
 
 # Validate supplier information and remove unnecessary spaces.
@@ -20,7 +21,13 @@ def _validate_supplier(name, phone, email, location):
 # Retrieve all suppliers from the database.
 # Parameters: None.
 # Returns: A list of supplier dictionaries.
-def get_all_suppliers():
+def get_all_suppliers(authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
+
     with get_connection() as connection:
         rows = connection.execute(
             """SELECT id, supplier_code, name, phone, email, location
@@ -33,7 +40,19 @@ def get_all_suppliers():
 # Add a supplier to the database.
 # Parameters: Supplier name, phone, email, and location.
 # Returns: The ID of the newly created supplier.
-def add_supplier(name, phone="", email="", location=""):
+def add_supplier(
+    name,
+    phone="",
+    email="",
+    location="",
+    authenticated_user_id=None
+):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
+
     values = _validate_supplier(name, phone, email, location)
 
     with get_connection() as connection:
@@ -58,7 +77,20 @@ def add_supplier(name, phone="", email="", location=""):
 # Update an existing supplier.
 # Parameters: Supplier ID and the new supplier information.
 # Returns: Nothing.
-def update_supplier(supplier_id, name, phone="", email="", location=""):
+def update_supplier(
+    supplier_id,
+    name,
+    phone="",
+    email="",
+    location="",
+    authenticated_user_id=None
+):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
+
     values = _validate_supplier(name, phone, email, location)
 
     with get_connection() as connection:
@@ -76,7 +108,12 @@ def update_supplier(supplier_id, name, phone="", email="", location=""):
 # Delete a supplier from the database.
 # Parameters: Supplier ID.
 # Returns: Nothing.
-def delete_supplier(supplier_id):
+def delete_supplier(supplier_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
     with get_connection() as connection:
         cursor = connection.execute(
             "DELETE FROM suppliers WHERE id = ?", (supplier_id,)

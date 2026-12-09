@@ -22,7 +22,13 @@ from components.dialogs import create_form_dialog
 #function to create the products page
 #parameters: none
 #return: the products page widget
-def create_products_page():
+def create_products_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
 
     page = QWidget()  #create the products page container
     layout = QVBoxLayout(page)  #arrange the page elements vertically
@@ -223,7 +229,8 @@ def create_products_page():
                 data["Stock"],
                 data["Minimum Stock"],
                 data["Purchase Price"],
-                data["Selling Price"]
+                data["Selling Price"],
+                authenticated_user_id
             )
 
             #refresh the table after adding the product
@@ -292,7 +299,8 @@ def create_products_page():
                 data["Stock"],
                 data["Minimum Stock"],
                 data["Purchase Price"],
-                data["Selling Price"]
+                data["Selling Price"],
+                authenticated_user_id
             )
 
             refresh_table()
@@ -337,7 +345,10 @@ def create_products_page():
 
         try:
             #delete the product from the database
-            db_delete_product(product_id)
+            db_delete_product(
+                product_id,
+                authenticated_user_id
+            )
 
             refresh_table()
 

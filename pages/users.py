@@ -24,7 +24,13 @@ from Backend.users import (
 )
 
 
-def create_users_page():
+def create_users_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
 
     page = QWidget()
 
@@ -109,7 +115,9 @@ def create_users_page():
 
         users_table.setRowCount(0)
 
-        for user in get_all_users():
+        for user in get_all_users(
+            authenticated_user_id
+        ):
 
             row = users_table.rowCount()
             users_table.insertRow(row)
@@ -157,7 +165,9 @@ def create_users_page():
 
         return next(
             (
-                user for user in get_all_users()
+                user for user in get_all_users(
+                    authenticated_user_id
+                )
                 if user["id"] == user_id
             ),
             None
@@ -206,7 +216,8 @@ def create_users_page():
                     name_input.text(),
                     email_input.text(),
                     password_input.text(),
-                    role_input.currentText()
+                    role_input.currentText(),
+                    authenticated_user_id
                 )
 
                 QMessageBox.information(
@@ -257,7 +268,8 @@ def create_users_page():
 
             change_user_status(
                 user["id"],
-                new_status
+                new_status,
+                authenticated_user_id
             )
 
             refresh_table()
@@ -311,7 +323,8 @@ def create_users_page():
 
                 change_user_role(
                     user["id"],
-                    role_input.currentText()
+                    role_input.currentText(),
+                    authenticated_user_id
                 )
 
                 dialog.accept()
@@ -370,7 +383,8 @@ def create_users_page():
 
             reset_user_password(
                 user["id"],
-                password
+                password,
+                authenticated_user_id
             )
 
             QMessageBox.information(

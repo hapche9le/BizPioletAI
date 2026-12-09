@@ -272,8 +272,19 @@ for name in menu_items:
         )
 
     else:
-
-        page = page_builders[name]()
+        if name in (
+            "Products",
+            "Invoices",
+            "Stock History",
+            "Suppliers",
+            "Settings",
+            "Users"
+        ):
+            page = page_builders[name](
+                current_user=current_user
+            )
+        else:
+            page = page_builders[name]()
 
     pages.addWidget(page)
 

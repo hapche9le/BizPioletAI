@@ -4,6 +4,7 @@ import json
 import sqlite3
 
 from database.connection import DATABASE_PATH
+from Backend.auth import get_authenticated_user
 
 
 # Roles and the information each role may access.
@@ -97,7 +98,7 @@ def _add_limited_section(
     )
 
 
-def get_ai_database_context(current_user):
+def get_ai_database_context(authenticated_user_id):
     """
     Retrieve a limited, role-aware snapshot of BizPilot data.
 
@@ -105,12 +106,8 @@ def get_ai_database_context(current_user):
     It does not accept SQL from the AI or modify the database.
     """
 
-    role = "employee"
-
-    if isinstance(current_user, dict):
-        role = str(
-            current_user.get("role", "employee")
-        ).strip().lower()
+    user = get_authenticated_user(authenticated_user_id)
+    role = user["role"]
 
     permissions = ROLE_PERMISSIONS.get(role)
 

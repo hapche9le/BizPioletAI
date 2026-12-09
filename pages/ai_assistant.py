@@ -52,7 +52,11 @@ class AIAssistantPage(QWidget):
         self.current_user = current_user
 
         self.assistant = AssistantService(
-            current_user=current_user
+            authenticated_user_id=(
+                current_user.get("id")
+                if isinstance(current_user, dict)
+                else None
+            )
         )
 
         self.worker = None
@@ -260,7 +264,9 @@ class AIAssistantPage(QWidget):
         self.suggestions_layout.setSpacing(8)
 
         suggestions = get_suggestions(
-            self.current_user
+            self.current_user.get("id")
+            if isinstance(self.current_user, dict)
+            else None
         )
 
         for index, suggestion in enumerate(suggestions):

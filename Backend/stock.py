@@ -2,6 +2,7 @@
 from datetime import date
 
 from database.connection import get_connection
+from Backend.auth import require_role
 
 
 # Retrieve all stock movements and include the related product names.
@@ -38,7 +39,13 @@ def _next_movement_code(connection):
 # Parameters: Product ID, movement type, quantity, date, source, and notes.
 # Returns: The ID of the newly created stock movement.
 def add_stock_movement(product_id, movement_type, quantity,
-                       movement_date=None, source="Manual Adjustment", notes=""):
+                       movement_date=None, source="Manual Adjustment",
+                       notes="", authenticated_user_id=None):
+
+    require_role(
+        authenticated_user_id,
+        ("employee", "manager", "admin")
+    )
 
     movement_type = str(movement_type).strip()
     source = str(source).strip() or "Manual Adjustment"

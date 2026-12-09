@@ -1,10 +1,12 @@
 
 from database.connection import get_connection
-from Backend.auth import hash_password
+from Backend.auth import hash_password, require_role
 
 
 # Function to retrieve all registered users.
-def get_all_users():
+def get_all_users(authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     with get_connection() as connection:
 
@@ -26,7 +28,9 @@ def get_all_users():
 
 
 # Function to create a new employee or manager account.
-def add_user(full_name, email, password, role):
+def add_user(full_name, email, password, role, authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     full_name = full_name.strip()
     email = email.strip().lower()
@@ -83,9 +87,44 @@ def add_user(full_name, email, password, role):
 
 
 # Function to activate or deactivate an account.
-def change_user_status(user_id, is_active):
+def change_user_status(user_id, is_active, authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     with get_connection() as connection:
+
+        target = connection.execute(
+            """
+            SELECT role, is_active
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+        if target is None:
+            raise ValueError("User account was not found.")
+
+        new_status = int(is_active)
+
+        if (
+            target["role"] == "admin"
+            and target["is_active"] == 1
+            and new_status == 0
+        ):
+            active_admin_count = connection.execute(
+                """
+                SELECT COUNT(*)
+                FROM users
+                WHERE role = 'admin'
+                  AND is_active = 1
+                """
+            ).fetchone()[0]
+
+            if active_admin_count <= 1:
+                raise PermissionError(
+                    "You cannot disable the last active administrator."
+                )
 
         cursor = connection.execute(
             """
@@ -94,7 +133,7 @@ def change_user_status(user_id, is_active):
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
             """,
-            (int(is_active), user_id)
+            (new_status, user_id)
         )
 
         if cursor.rowcount == 0:
@@ -102,7 +141,9 @@ def change_user_status(user_id, is_active):
 
 
 # Function to change a user's role.
-def change_user_role(user_id, role):
+def change_user_role(user_id, role, authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     if role not in ("admin", "manager", "employee"):
         raise ValueError("Invalid account role.")
@@ -111,7 +152,7 @@ def change_user_role(user_id, role):
 
         user = connection.execute(
             """
-            SELECT role
+            SELECT role, is_active
             FROM users
             WHERE id = ?
             """,
@@ -121,13 +162,18 @@ def change_user_role(user_id, role):
         if user is None:
             raise ValueError("User account was not found.")
 
-        if user["role"] == "admin" and role != "admin":
+        if (
+            user["role"] == "admin"
+            and role != "admin"
+            and user["is_active"] == 1
+        ):
 
             admin_count = connection.execute(
                 """
                 SELECT COUNT(*)
                 FROM users
                 WHERE role = 'admin'
+                  AND is_active = 1
                 """
             ).fetchone()[0]
 
@@ -148,7 +194,9 @@ def change_user_role(user_id, role):
 
 
 # Function to reset a user's password.
-def reset_user_password(user_id, new_password):
+def reset_user_password(user_id, new_password, authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     salt, password_hash = hash_password(new_password)
 

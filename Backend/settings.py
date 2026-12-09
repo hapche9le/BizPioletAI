@@ -1,5 +1,6 @@
 
 from database.connection import get_connection
+from Backend.auth import require_role
 
 
 # Default values used when a setting is missing from the database.
@@ -89,7 +90,9 @@ def get_settings():
     return values
 
 
-def save_settings(values):
+def save_settings(values, authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     required = (
         "business",

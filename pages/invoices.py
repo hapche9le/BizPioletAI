@@ -33,7 +33,13 @@ from components.tables import (
 
 
 # Create the invoices page.
-def create_invoices_page():
+def create_invoices_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
 
     page, layout = create_page_title(
         "Invoices",
@@ -68,7 +74,9 @@ def create_invoices_page():
     # Refresh invoice information from SQLite.
     def refresh_table():
 
-        invoices = get_all_invoices()
+        invoices = get_all_invoices(
+            authenticated_user_id
+        )
 
         table.setRowCount(0)
 
@@ -155,7 +163,8 @@ def create_invoices_page():
                 file_path,
                 supplier_name,
                 invoice_date,
-                extracted["invoice_number"]
+                extracted["invoice_number"],
+                authenticated_user_id
             )
 
             refresh_table()
@@ -202,7 +211,10 @@ def create_invoices_page():
     # Open the invoice review window.
     def open_review_dialog(invoice_id):
 
-        invoice = get_invoice(invoice_id)
+        invoice = get_invoice(
+            invoice_id,
+            authenticated_user_id
+        )
 
         if invoice is None:
 
@@ -289,7 +301,9 @@ def create_invoices_page():
         supplier_box = QComboBox()
         supplier_box.setEditable(True)
 
-        suppliers = get_all_suppliers()
+        suppliers = get_all_suppliers(
+            authenticated_user_id
+        )
 
         supplier_box.addItems([
             supplier["name"]
@@ -401,7 +415,10 @@ def create_invoices_page():
         )
 
         # Previously saved review items take priority.
-        saved_items = get_invoice_items(invoice_id)
+        saved_items = get_invoice_items(
+            invoice_id,
+            authenticated_user_id
+        )
 
         if saved_items:
             initial_items = saved_items
@@ -561,7 +578,8 @@ def create_invoices_page():
                     supplier_box.currentText(),
                     date_box.date().toString("yyyy-MM-dd"),
                     items,
-                    supplier_invoice_number.text()
+                    supplier_invoice_number.text(),
+                    authenticated_user_id
                 )
 
                 QMessageBox.information(
@@ -648,7 +666,10 @@ def create_invoices_page():
 
         try:
 
-            db_confirm_invoice(invoice_id)
+            db_confirm_invoice(
+                invoice_id,
+                authenticated_user_id
+            )
 
             refresh_table()
 
@@ -701,7 +722,10 @@ def create_invoices_page():
 
         try:
 
-            db_reject_invoice(invoice_id)
+            db_reject_invoice(
+                invoice_id,
+                authenticated_user_id
+            )
 
             refresh_table()
 

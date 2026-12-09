@@ -9,6 +9,61 @@ from database.connection import get_connection
 HASH_ITERATIONS = 310000
 
 
+def get_authenticated_user(user_id):
+    """Resolve and validate an authenticated account from the database."""
+
+    if user_id is None:
+        raise PermissionError("Authentication is required.")
+
+    try:
+        user_id = int(user_id)
+    except (TypeError, ValueError) as error:
+        raise PermissionError(
+            "A valid authenticated user is required."
+        ) from error
+
+    with get_connection() as connection:
+        user = connection.execute(
+            """
+            SELECT id, full_name, email, role, is_active
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+    if user is None:
+        raise PermissionError(
+            "The authenticated account was not found."
+        )
+
+    if not user["is_active"]:
+        raise PermissionError(
+            "The authenticated account is inactive."
+        )
+
+    return dict(user)
+
+
+def require_role(user_id, allowed_roles):
+    """Require an active authenticated account with one of the allowed roles."""
+
+    if isinstance(allowed_roles, str):
+        allowed_roles = (allowed_roles,)
+    else:
+        allowed_roles = tuple(allowed_roles)
+
+    user = get_authenticated_user(user_id)
+
+    if user["role"] not in allowed_roles:
+        allowed = ", ".join(allowed_roles)
+        raise PermissionError(
+            f"Permission denied. Required role: {allowed}."
+        )
+
+    return user
+
+
 def hash_password(password, salt=None):
 
     if len(password) < 8:

@@ -50,7 +50,13 @@ class EmailTestWorker(QThread):
 
 
 # Function to create the settings page.
-def create_settings_page():
+def create_settings_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
 
     page, layout = create_page_title(
         "Settings",
@@ -324,7 +330,10 @@ def create_settings_page():
 
         try:
 
-            save_settings(values)
+            save_settings(
+                values,
+                authenticated_user_id
+            )
 
             QMessageBox.information(
                 page,
@@ -404,7 +413,9 @@ def create_settings_page():
 
         try:
 
-            backup_path = reset_application_data()
+            backup_path = reset_application_data(
+                authenticated_user_id
+            )
 
             QMessageBox.information(
                 page,

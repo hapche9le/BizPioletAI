@@ -20,7 +20,13 @@ from components.dialogs import create_form_dialog
 #function to create the suppliers page
 #parameters: none
 #return: the suppliers page widget
-def create_suppliers_page():
+def create_suppliers_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
     page, layout = create_page_title(
         "Suppliers",
         "Manage your suppliers and their contact information."
@@ -62,7 +68,9 @@ def create_suppliers_page():
     #parameters: none
     #return: nothing
     def refresh_table():
-        suppliers = get_all_suppliers()
+        suppliers = get_all_suppliers(
+            authenticated_user_id
+        )
         table.setRowCount(0)
 
         for supplier in suppliers:
@@ -136,7 +144,8 @@ def create_suppliers_page():
                 data["Supplier Name"],
                 data["Phone"],
                 data["Email"],
-                data["Location"]
+                data["Location"],
+                authenticated_user_id
             )
 
             refresh_table()
@@ -159,7 +168,9 @@ def create_suppliers_page():
 
         supplier = next(
             (
-                item for item in get_all_suppliers()
+                item for item in get_all_suppliers(
+                    authenticated_user_id
+                )
                 if item["id"] == supplier_id
             ),
             None
@@ -191,7 +202,8 @@ def create_suppliers_page():
                 data["Supplier Name"],
                 data["Phone"],
                 data["Email"],
-                data["Location"]
+                data["Location"],
+                authenticated_user_id
             )
 
             refresh_table()
@@ -229,7 +241,10 @@ def create_suppliers_page():
             return
 
         try:
-            db_delete_supplier(supplier_id)
+            db_delete_supplier(
+                supplier_id,
+                authenticated_user_id
+            )
             refresh_table()
 
             QMessageBox.information(

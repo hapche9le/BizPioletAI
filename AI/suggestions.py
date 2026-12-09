@@ -1,4 +1,7 @@
 
+from Backend.auth import get_authenticated_user
+
+
 ROLE_SUGGESTIONS = {
 
     "employee": [
@@ -25,17 +28,14 @@ ROLE_SUGGESTIONS = {
 }
 
 
-def get_suggestions(current_user):
+def get_suggestions(authenticated_user_id):
     """
     Return suggested questions according to the logged-in role.
     """
 
-    if isinstance(current_user, dict):
-        role = str(
-            current_user.get("role", "employee")
-        ).strip().lower()
-    else:
-        role = "employee"
+    role = get_authenticated_user(
+        authenticated_user_id
+    )["role"]
 
     return ROLE_SUGGESTIONS.get(
         role,

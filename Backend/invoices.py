@@ -3,9 +3,15 @@ from datetime import date
 from math import isfinite
 
 from database.connection import get_connection
+from Backend.auth import require_role
 
 
-def get_all_invoices():
+def get_all_invoices(authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     with get_connection() as connection:
 
@@ -29,7 +35,12 @@ def get_all_invoices():
     return [dict(row) for row in rows]
 
 
-def get_invoice(invoice_id):
+def get_invoice(invoice_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     with get_connection() as connection:
 
@@ -45,7 +56,12 @@ def get_invoice(invoice_id):
     return dict(row) if row else None
 
 
-def get_invoice_items(invoice_id):
+def get_invoice_items(invoice_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     with get_connection() as connection:
 
@@ -171,8 +187,14 @@ def create_invoice_draft(
     pdf_path,
     supplier_name="To be reviewed",
     invoice_date=None,
-    supplier_invoice_number=""
+    supplier_invoice_number="",
+    authenticated_user_id=None
 ):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     supplier_name = (
         str(supplier_name).strip() or "To be reviewed"
@@ -218,8 +240,14 @@ def save_invoice_review(
     supplier_name,
     invoice_date,
     items,
-    supplier_invoice_number=""
+    supplier_invoice_number="",
+    authenticated_user_id=None
 ):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     supplier_name = str(supplier_name).strip()
 
@@ -472,7 +500,12 @@ def _create_product_from_invoice(
     return cursor.lastrowid
 
 
-def confirm_invoice(invoice_id):
+def confirm_invoice(invoice_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     with get_connection() as connection:
 
@@ -637,7 +670,12 @@ def confirm_invoice(invoice_id):
         )
 
 
-def reject_invoice(invoice_id):
+def reject_invoice(invoice_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("manager", "admin")
+    )
 
     with get_connection() as connection:
 

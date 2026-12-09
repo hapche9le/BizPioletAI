@@ -1,5 +1,6 @@
 
 from database.connection import get_connection
+from Backend.auth import require_role
 from datetime import date
 from math import isfinite
 
@@ -126,8 +127,14 @@ def add_product(
     quantity,
     minimum_stock,
     purchase_price,
-    selling_price
+    selling_price,
+    authenticated_user_id
 ):
+
+    require_role(
+        authenticated_user_id,
+        ("employee", "manager", "admin")
+    )
 
     values = validate_product_data(
         name,
@@ -169,8 +176,14 @@ def update_product(
     quantity,
     minimum_stock,
     purchase_price,
-    selling_price
+    selling_price,
+    authenticated_user_id
 ):
+
+    require_role(
+        authenticated_user_id,
+        ("employee", "manager", "admin")
+    )
 
     values = validate_product_data(
         name,
@@ -257,7 +270,12 @@ def update_product(
 
 
 # Delete a product from the database.
-def delete_product(product_id):
+def delete_product(product_id, authenticated_user_id):
+
+    require_role(
+        authenticated_user_id,
+        ("employee", "manager", "admin")
+    )
 
     with get_connection() as connection:
 

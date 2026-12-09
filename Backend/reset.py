@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 from database.connection import DATABASE_PATH, get_connection
+from Backend.auth import require_role
 
 
 # Default application settings restored after a reset.
@@ -19,7 +20,9 @@ DEFAULT_SETTINGS = [
 # Reset all application data while preserving a database backup.
 # Parameters: None.
 # Returns: The path to the backup database.
-def reset_application_data():
+def reset_application_data(authenticated_user_id):
+
+    require_role(authenticated_user_id, "admin")
 
     database_path = Path(DATABASE_PATH)
 

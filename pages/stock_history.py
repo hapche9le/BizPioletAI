@@ -15,7 +15,13 @@ from components.tables import create_page_title, create_data_table
 #function to create the stock history page
 #parameters: none
 #return: the stock history page widget
-def create_stock_history_page():
+def create_stock_history_page(current_user=None):
+
+    authenticated_user_id = (
+        current_user.get("id")
+        if isinstance(current_user, dict)
+        else None
+    )
     page, layout = create_page_title(
         "Stock History",
         "Track all incoming and outgoing stock movements."
@@ -164,7 +170,8 @@ def create_stock_history_page():
                 quantity_box.value(),
                 date_box.date().toString("yyyy-MM-dd"),
                 source_box.text(),
-                notes_box.text()
+                notes_box.text(),
+                authenticated_user_id
             )
 
             refresh_table()
