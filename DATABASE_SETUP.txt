@@ -1,0 +1,19 @@
+BIZPILOT AI - SQLITE SETUP
+
+New files:
+- database/connection.py : opens, manages and initializes SQLite connections.
+- database/schema.sql    : creates the tables, relationships, indexes and default settings.
+- database/__init__.py   : makes database a Python package.
+- test_database.py       : checks that the tables were created.
+
+Main.py now calls initialize_database() when the application starts.
+
+IMPORTANT:
+The current pages still import data/samples.py. This first milestone creates the real
+SQLite database but does not yet replace sample data in the interface. The next milestone
+will implement the product and supplier CRUD functions and connect those pages to SQLite.
+
+Run from the project root:
+    python test_database.py
+
+The database file will be created in the project root as bizpilot.db.
