@@ -2,17 +2,35 @@
 import os
 import smtplib
 import ssl
+from pathlib import Path
 
 from email.message import EmailMessage
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ENV_PATH = PROJECT_ROOT / ".env"
+
+load_dotenv(dotenv_path=ENV_PATH)
 
 
 def send_email(recipient, subject, body):
 
     smtp_host = os.getenv("BIZPILOT_SMTP_HOST", "").strip()
-    smtp_port = int(os.getenv("BIZPILOT_SMTP_PORT", "587"))
+
+    try:
+        smtp_port = int(
+            os.getenv("BIZPILOT_SMTP_PORT", "587")
+        )
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            "BIZPILOT_SMTP_PORT must be a valid port number."
+        ) from error
+
+    if not 1 <= smtp_port <= 65535:
+        raise ValueError(
+            "BIZPILOT_SMTP_PORT must be between 1 and 65535."
+        )
 
     smtp_username = os.getenv(
         "BIZPILOT_SMTP_USERNAME", ""

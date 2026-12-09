@@ -1,35 +1,29 @@
 import os
-import smtplib
-import ssl
-from email.message import EmailMessage
-from dotenv import load_dotenv
 
-load_dotenv(override=True)
+from Backend.email_service import send_email
 
-username = os.getenv("BIZPILOT_SMTP_USERNAME", "devolper066@gmail.com").strip()
-password = os.getenv("BIZPILOT_SMTP_PASSWORD", "zijpaafegjtqmtjv").strip()
-sender = os.getenv("BIZPILOT_SENDER_EMAIL", username).strip()
 
-# Send to your own email for testing
-recipient = username
+def main():
 
-message = EmailMessage()
-message["Subject"] = "BizPilot AI - SMTP Test"
-message["From"] = sender
-message["To"] = recipient
-message.set_content(
-    "Congratulations! Your BizPilot AI email notification system works."
-)
+    recipient = os.getenv(
+        "BIZPILOT_SMTP_USERNAME",
+        ""
+    ).strip()
 
-try:
-    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:
-        server.ehlo()
-        server.starttls(context=ssl.create_default_context())
-        server.ehlo()
-        server.login(username, password)
-        server.send_message(message)
+    try:
+        send_email(
+            recipient,
+            "BizPilot AI - SMTP Test",
+            "Congratulations! Your BizPilot AI email "
+            "notification system works."
+        )
+        print("SUCCESS: Test email sent!")
 
-    print("SUCCESS: Test email sent!")
+    except Exception as error:
+        print(
+            f"FAILED: {type(error).__name__}: {error}"
+        )
 
-except Exception as e:
-    print("FAILED:", type(e).__name__, str(e))
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,7 @@ import sys
 import os
 import subprocess
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QThread, Signal
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -430,11 +430,37 @@ change_page(0)
 # LOW-STOCK EMAIL CHECK
 # ============================================================
 
+class LowStockAlertWorker(QThread):
+
+    completed = Signal(object)
+    failed = Signal(str)
+
+    def run(self):
+
+        try:
+            result = check_and_send_low_stock_alerts()
+            self.completed.emit(result)
+
+        except Exception as error:
+            self.failed.emit(str(error))
+
+
+low_stock_worker = None
+
+
 def run_low_stock_check():
 
-    try:
+    global low_stock_worker
 
-        result = check_and_send_low_stock_alerts()
+    if (
+        low_stock_worker is not None
+        and low_stock_worker.isRunning()
+    ):
+        return
+
+    low_stock_worker = LowStockAlertWorker()
+
+    def handle_completed(result):
 
         if result["sent"] > 0:
 
@@ -449,11 +475,24 @@ def run_low_stock_check():
                 f"BizPilot email alert error: {error}"
             )
 
-    except Exception as error:
+    def handle_failed(error):
 
         print(
             f"BizPilot low-stock check failed: {error}"
         )
+
+    def clear_worker():
+
+        global low_stock_worker
+        low_stock_worker = None
+
+    low_stock_worker.completed.connect(handle_completed)
+    low_stock_worker.failed.connect(handle_failed)
+    low_stock_worker.finished.connect(clear_worker)
+    low_stock_worker.finished.connect(
+        low_stock_worker.deleteLater
+    )
+    low_stock_worker.start()
 
 
 # Check every 60 seconds while the application is running.
